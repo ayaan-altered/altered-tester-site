@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Altered Tester · Altered Systems</title>
+    <meta name="description" content="Test, cycle and drive the Altered Systems robotic arm: 3D digital twin, pick-and-sort cycles, Quest 3 teleop." />
+    <meta name="theme-color" content="#002FA7" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' fill='%23002FA7'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Lekton:wght@700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script type="module" crossorigin src="/altered-tester-site/assets/index-BHvlYj0e.js"></script>
+    <link rel="stylesheet" crossorigin href="/altered-tester-site/assets/index-BiEUPCF4.css">
+  </head>
+  <body>
+    <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="word">Altered Tester</span>
+        <span class="tool"></span>
+      </div>
+      <div class="top-center">
+        <div class="seg" id="armSeg" role="tablist" aria-label="Which arm the controls drive" hidden>
+          <button data-ctl="left" role="tab" title="Control only the left arm">Left arm</button>
+          <button data-ctl="both" role="tab" title="Control both arms: poses, Home, Park, Stop, Arm and Enable go to both">Both</button>
+          <button data-ctl="right" class="on" role="tab" title="Control only the right arm">Right arm</button>
+        </div>
+        <label class="tqcheck" id="symWrap" hidden title="While both arms are selected, a slider moves the same joint on both arms (they mirror each other)"><input type="checkbox" id="symChk" /> Symmetric</label>
+        </div>
+      <div class="top-right">
+        <div class="armstrip" id="armStrip">
+          <span class="chip" id="stripLeft" title="Left arm"><i class="dot"></i><span>Left</span></span>
+          <span class="chip" id="stripRight" title="Right arm"><i class="dot"></i><span>Right</span></span>
+          <button class="pill ghost small" id="bDisarmBoth" title="Disarm both arms. The motors go limp, so support the arms first." hidden>Disarm both</button>
+        </div>
+        <div class="seg" id="modeSeg" role="tablist" aria-label="Simulator or real arm">
+          <button data-mode="sim" class="on" role="tab" title="Nothing moves a real arm">Simulator</button>
+          <button data-mode="bridge" role="tab" title="Connect to the bridge (address in Setup)">Real arm</button>
+        </div>
+        <span class="chip" id="conn"><i class="dot"></i><span id="connText">Simulator</span></span>
+        <button class="pill ghost" id="xrBtn" hidden>Enter XR</button>
+        <button class="estop" id="estop" title="Emergency stop (Space)">E-Stop</button>
+      </div>
+    </header>
+
+
+    <nav class="tabs" id="tabs" aria-label="Pages">
+      <button data-tab="hw"><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><b>Setup</b><small>Connect, motors, settings</small></button>
+      <button data-tab="cal"><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><b>Calibrate</b><small>Teach it your arm</small></button>
+      <button data-tab="arm" class="on"><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><b>Move</b><small>Poses</small></button>
+      <span class="tabs-gap" aria-hidden="true"></span>
+      <button data-tab="health"><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><b>Monitor <span class="count" id="healthCount" hidden></span></b><small>Health and faults</small></button>
+      <button data-tab="docs"><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><b>Help</b><small>How it all works</small></button>
+      <button id="bUpdate" type="button" hidden><span class="step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span><b>Updates</b><small>Check for a new version</small></button>
+    </nav>
+
+    <div class="workspace">
+    <div class="ctrlbar" id="controlBar">
+      <div class="ctrlbar-row">
+        <div class="ctrlbar-power">
+          <button class="pill ghost" id="bArm" hidden>Arm</button>
+          <button class="pill ghost" id="bEnable">Enable</button>
+          <button class="pill ghost" id="bRelease" hidden>Release control</button>
+          <button class="pill ghost" id="bPark" title="Move to the straight hanging pose, then disable. The arm has nothing to drop there.">Park</button>
+          <label class="gainsel" id="gainRow" hidden title="Scales every joint's Kp. Change it with the motors disabled.">Stiffness <select id="gainSel" class="field"><option value="soft">Soft ×0.5</option><option value="normal" selected>Normal</option><option value="stiff">Stiff ×1.5</option></select></label>
+          <button class="pill ghost" id="bHomeZero" title="Move to the zero pose: hanging straight, J1 reads -90. The gripper stays as it is. Always runs at full speed.">Home to zero</button>
+        </div>
+        <label class="slider-row"><span>Speed</span>
+            <input type="range" id="speed" min="10" max="100" value="60" />
+            <span class="mono" id="speedVal">60%</span></label>
+        <div class="guide" id="handRow" hidden>
+            <div class="row wrap gap">
+              <button class="pill ghost" id="bGuide" title="Move the arm by hand: a joint gives way when you push it and stays where you let go.">Hand guide</button>
+              <label class="comply">effort <input type="range" id="guideEffort" min="0.5" max="2" step="0.1" value="1" aria-label="Hand guide effort" /> <span class="mono" id="guideEffortVal">1.0×</span></label>
+            </div>
+            <p class="note" id="guideNote">Push to move; it stays where you let go.</p>
+          </div>
+      </div>
+      <div class="ctrlbar-next" id="nextBox" role="status">
+        <span class="ctrlbar-next-k">Next</span>
+        <span id="nextText">Loading…</span>
+        <button class="pill small" id="nextAction" hidden></button>
+      </div>
+    </div>
+
+    <div class="banner" id="banner" hidden></div>
+    <main class="layout tab-arm" id="layout">
+      <section class="card stage">
+        <div id="view" class="view"></div>
+        <div class="view-top">
+          <div class="seg small" id="viewSeg">
+            <button data-view="iso" class="on">Iso</button>
+            <button data-view="front">Front</button>
+            <button data-view="side">Side</button>
+            <button data-view="top">Top</button>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="tGizmo" checked /> Axes</label>
+            <label><input type="checkbox" id="tGhost" checked /> Command</label>
+            <label><input type="checkbox" id="tReach" /> Reach</label>
+          </div>
+        </div>
+        <div class="readout" id="readout">
+          <div><span class="k">Tool</span><span class="v mono" id="roPos">—</span></div>
+          <div><span class="k">Gripper</span><span class="v mono" id="roGrip">—</span></div>
+          <div><span class="k">State</span><span class="v mono" id="roState">—</span></div>
+        </div>
+        <div class="loading" id="loading">Loading arm model…</div>
+      </section>
+
+      <aside class="side">
+        <section class="card arm-only" id="driveCard">
+          <div class="card-h"><h2>Drive</h2></div>
+          <div class="seg" id="ctlSeg" aria-label="How to move the arm">
+            <button data-ctl="jog" class="on" title="Use the joint sliders below">Sliders</button>
+            <button data-ctl="kb" title="Operator view: drive both arms with the keyboard (left: W A S D Q E, right: I J K L U O)">Keyboard</button>
+            <button data-ctl="xr" title="Quest 3 controllers">Quest</button>
+          </div>
+          <label class="slider-row"><span>Gripper</span>
+            <input type="range" id="gripper" min="0" max="100" value="0" />
+            <span class="mono" id="gripVal">open</span></label>
+          <label class="slider-row" id="xrScaleRow" title="Headset: how far the tool moves for each centimetre your hand moves"><span>Hand scale</span>
+            <input type="range" id="xrScale" min="50" max="200" value="100" />
+            <span class="mono" id="xrScaleVal">1.0×</span></label>
+          <div class="gripsel" id="gripRow" hidden>
+            <label class="gainsel" title="Hardest the gripper ever pushes, measured at the motor">Squeeze <select id="gripSqueeze" class="field"><option value="1">Gentle 1 Nm</option><option value="2">Medium 2 Nm</option><option value="3">Full 3 Nm</option><option value="4">Strong 4 Nm</option><option value="5" selected>Max 5 Nm</option></select></label>
+            <label class="gainsel" title="How firmly the gripper holds its position">Stiffness <select id="gripStiff" class="field"><option value="0.5">Soft</option><option value="1" selected>Normal</option><option value="2">Stiff</option></select></label>
+          </div>
+        </section>
+
+        <section class="card arm-only" id="posesCard">
+          <div class="card-h"><h2>Poses</h2><span class="hint" id="poseHint"></span></div>
+          <div class="poses" id="poses"></div>
+          <div class="poses" id="myPoses"></div>
+          <div class="row gap savepose"><input id="poseName" class="field" maxlength="24" placeholder="Name for this position" aria-label="Pose name" /><button class="pill ghost small" id="poseSave">Save position</button></div>
+          <div class="pairtools" id="pairTools">
+            <div class="poses" id="myPairs"></div>
+            <div class="row gap wrap savepose">
+              <button class="pill ghost small" id="poseMirror" title="Send the other arm to the same joint angles as this one: a mirror image (for example to hold something between them)">Mirror to the other arm</button>
+              <button class="pill ghost small" id="pairSave" title="Save where both arms are now as one named pair (uses the name above)">Save both arms as a pair</button>
+            </div>
+          </div>
+          <label class="tqcheck gfirst"><input type="checkbox" id="gripFirst" checked /> <span><b>Gripper first:</b> keep the gripper where the pose puts it and let the rest of the arm take the lightest collision-free shape.</span></label>
+          <div class="row gap">
+            <button class="pill" id="poseTour" title="Visit every pose">Run all poses</button>
+            <button class="pill ghost" id="poseStop" title="Stop the pose run or move; the arm holds where it is">Stop</button>
+            <label class="tqcheck"><input type="checkbox" id="tourCycle" checked /> <span>Cycle gripper</span></label>
+            <select id="tourHold" class="field" aria-label="Gripper while running the poses" title="Used when Cycle gripper is off" disabled>
+              <option value="0">Hold open</option>
+              <option value="1">Hold closed</option>
+            </select>
+          </div>
+        </section>
+
+
+        <section class="card op-only" id="opCard">
+          <div class="card-h"><h2>Operator view</h2><span class="hint">Space = E-stop</span></div>
+          <label class="slider-row" title="How fast the tool moves while a key is held. Hold Shift for the fast speed.">
+            <span>Speed</span>
+            <select id="opSpeed" class="field"><option value="slow">Slow 3 cm/s</option><option value="normal" selected>Normal 8 cm/s</option><option value="fast">Fast 20 cm/s</option></select>
+          </label>
+          <div class="op-arms">
+            <div class="op-arm" id="opL">
+              <div class="op-h"><b>Left arm</b><span class="op-st" id="opStL">—</span></div>
+              <div class="row gap"><button class="pill ghost small" id="opArmL">Arm</button><button class="pill ghost small" id="opEnL">Enable</button></div>
+              <div class="op-keys" id="opKeysL"></div>
+              <div class="op-ro mono" id="opRoL">—</div>
+            </div>
+            <div class="op-arm" id="opR">
+              <div class="op-h"><b>Right arm</b><span class="op-st" id="opStR">—</span></div>
+              <div class="row gap"><button class="pill ghost small" id="opArmR">Arm</button><button class="pill ghost small" id="opEnR">Enable</button></div>
+              <div class="op-keys" id="opKeysR"></div>
+              <div class="op-ro mono" id="opRoR">—</div>
+            </div>
+          </div>
+          <p class="note">Hold a key to move the tool, let go to hold still. Arm and Enable are for you to press.</p>
+        </section>
+
+        <section data-fold="closed" class="card fold" id="jointsCard">
+          <div class="card-h"><h2>Joints</h2><span class="hint" id="jHint"></span></div>
+          <div id="joints" class="joints"></div>
+        </section>
+
+        <section data-fold="closed" class="card fold arm-only" id="wallCard">
+          <div class="card-h"><h2>Boundary walls</h2><span class="hint" id="wallHint"></span></div>
+          <p class="lede">Virtual walls around the arm hanging straight down. Facing the moving zone: <b>front</b> is toward the zone, <b>back</b> is behind the arm, <b>left</b> and <b>right</b> are its sides. The arm is never allowed through a wall that is on. <b>Distance</b> is measured from the arm's vertical axis.</p>
+          <div class="walls" id="walls"></div>
+          <div class="note" id="wallNote" role="status"></div>
+        </section>
+
+
+        <section data-fold="open" class="card fold cal-only" id="prepCard">
+          <div class="card-h"><h2>1 · Prepare</h2><span class="hint" id="prepHint"></span></div>
+          <p class="lede">Do steps 1–4 in order the first time; after moving or rebuilding the arm, start again at 2. Here: check every motor answers, then put them in MIT mode (they forget it at every power-off). Motors must be disabled.</p>
+          <p class="note" id="prepConn"></p>
+          <div class="row gap wrap">
+            <button class="pill" id="prepProbe">Probe motors</button>
+            <button class="pill ghost" id="prepMit" title="A motor in any other mode (e.g. POS_VEL) reports its position but never moves.">Set MIT mode</button>
+          </div>
+          <div class="gfprog" id="prepMotors"></div>
+          <div class="note" id="prepMsg" role="status"></div>
+        </section>
+
+        <section data-fold="closed" class="card fold cal-only" id="orientCard">
+          <div class="card-h"><h2>2 · Orient the arm</h2><span class="hint" id="orHint"></span></div>
+          <p class="lede">Teach the app where the arm is from <b>one pose</b> you set by hand with the motors off. Use it after the arm has been moved or rebuilt.</p>
+          <div class="orposes one">
+            <figure class="orpose" id="orStraightBox">
+              <img class="orimg" id="orStraightImg" alt="The arm model hanging slack in the zero pose" />
+              <figcaption><b>Hanging, as pictured (front view)</b><span>Let the arm hang slack. Shoulder motor axle parallel to the rail, slotted face left. Upper arm bar facing you, elbow axle parallel to the rail. Wrist square: J6 motor left, thin link right.</span></figcaption>
+              <button class="pill ghost small" id="orStraight">Record this pose</button>
+            </figure>
+          </div>
+          <div class="note" id="orMsg" role="status"></div>
+          <div id="orPlan"></div>
+          <div class="row gap wrap">
+            <button class="pill" id="orApply">Apply orientation</button>
+            <button class="pill ghost small" id="orClear">Start over</button>
+          </div>
+        </section>
+
+        <section data-fold="closed" class="card fold cal-only" id="calCard">
+          <div class="card-h"><h2>3 · Joint ranges</h2><span class="hint" id="calHint">gripper: not calibrated</span></div>
+          <p class="lede small">Finds how far a joint can really move. On the real arm it first measures what holds the joint up and its friction, then pushes only a little harder than that, slowly, to each end. Keep your hands off while it measures. You can also press a key to mark an end yourself.</p>
+          <div class="row gap wrap calpick">
+            <label class="f"><span>Joint</span><select id="calJoint" class="field"></select></label>
+            <label class="f"><span title="On the real arm the weight and friction are measured and handled first; this is the extra push on top">Extra push</span><span class="inl"><input id="calTorque" class="field num" type="number" min="1" max="15" step="1" value="5" aria-label="Calibration torque, percent of the joint max" /> % of max</span></label>
+          </div>
+          <div class="calbar" id="calBar" aria-label="Gripper position">
+            <div class="calzone" id="calZone"></div>
+            <i class="mark mopen" id="calMOpen" hidden></i><i class="mark mclosed" id="calMClosed" hidden></i>
+            <i class="dotpos" id="calDot"></i>
+          </div>
+          <div class="row gap wrap">
+            <button class="pill" id="calStart">Calibrate</button>
+            <button class="pill ghost" id="calOpen" title="This position is fully open (joints: the minimum). It stops going further this way (O or [)">Mark open <kbd>O</kbd></button>
+            <button class="pill ghost" id="calClosed" title="This is the high end / fully closed (C or ])">Mark closed <kbd>C</kbd></button>
+            <button class="pill ghost" id="calFinish" title="Finish with what was found (Enter)">Finish <kbd>Enter</kbd></button>
+            <button class="pill ghost" id="calCancel" title="Cancel (Esc)">Cancel <kbd>Esc</kbd></button>
+          </div>
+          <div class="note" id="calMsg" role="status"></div>
+          <div class="calresult" id="calResult" hidden>
+            <div class="stats" id="calStats"></div>
+            <div class="note" id="calResultNote"></div>
+            <div class="row gap">
+              <button class="pill" id="calApply">Apply</button>
+              <button class="pill ghost" id="calDiscard">Discard</button>
+            </div>
+          </div>
+          <div class="row gap"><button class="pill ghost small" id="calReset" hidden>Reset to default</button></div>
+        </section>
+
+        <section data-fold="closed" class="card fold cal-only" id="fitCard">
+          <div class="card-h"><h2>4 · Weights</h2><span class="hint" id="gfHint">estimate</span></div>
+          <p class="lede"><b>Optional.</b> It teaches the app how heavy your arm really is. Skip it unless the Holding torque numbers look wrong, or Hand guide or Joint ranges refuse because the torque does not match (check step 2 first: a wrong zero or direction does the same).</p>
+          <p class="note">First: use the <b>Real arm</b>, finish steps 1 and 2, empty the gripper, and support the arm whenever you enable or disable.</p>
+          <h3 class="gfstep">A. Start</h3>
+          <p class="gftext">Press <b>Start recording</b>, then <b>Arm</b> and <b>Enable</b> in the top bar. If they were already on after Hand guide or a range calibration, <b>Disable</b> and <b>Enable</b> again.</p>
+          <div class="row gap wrap">
+            <button class="pill" id="gfRecord">Start recording</button>
+          </div>
+          <h3 class="gfstep">B. Collect poses</h3>
+          <p class="gftext">Move the arm with the <b>Joints</b> sliders below (not Hand guide: recording pauses). Stop and keep hands off for 2 seconds: the pose saves itself. Repeat until the three counters turn green. Reach a few poses from both directions.</p>
+          <div class="note" id="gfStatus" role="status"></div>
+          <div class="gfprog" id="gfProgress"></div>
+          <div class="gfpose" id="gfPoses" hidden></div>
+          <div class="row gap wrap">
+            <button class="pill ghost small" id="gfUndo">Remove last</button>
+            <button class="pill ghost small" id="gfClear">Clear all</button>
+          </div>
+          <h3 class="gfstep">C. Use the result</h3>
+          <p class="gftext">Press <b>Fit</b>. If it passes its checks, press <b>Apply fit</b>. If not, do what the warnings say (usually more varied poses) and fit again.</p>
+          <div class="row gap wrap">
+            <button class="pill" id="gfFit">Fit</button>
+            <button class="pill ghost" id="gfApply">Apply fit</button>
+            <button class="pill ghost small" id="gfRevert" hidden>Back to estimate</button>
+          </div>
+          <div id="gfReport"></div>
+        </section>
+
+      </aside>
+
+      <section class="hw" id="hw"><div id="hwRoot"></div><div id="bringupRoot"></div></section>
+
+      <section class="health-wrap" id="healthWrap">
+        <section class="card">
+          <div class="card-h"><h2>Motor health</h2><span class="hint" id="hlHint">not connected</span></div>
+          <div class="note" id="hlBanner" role="status"></div>
+          <div class="table-wrap hl-table">
+            <table>
+              <thead><tr><th>Joint</th><th>Link</th><th>Replies</th><th>Motor</th><th>Temperature</th><th>Torque vs rating</th><th>Behind setpoint</th></tr></thead>
+              <tbody id="hlBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="hlEmpty">Connect to the bridge to see the motors.</div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Flight recorder</h2><span class="hint" id="frHint"></span><span class="spacer"></span><button class="pill ghost small" id="frSave">Save now</button></div>
+          <p class="lede">While the bridge is armed it keeps the last <b>2 minutes</b> of setpoints, positions, torques and temperatures. They are saved automatically when something trips or on E-stop. It only watches.</p>
+          <div class="note" id="frNote" role="status"></div>
+          <div class="frlist" id="frList"></div>
+          <div id="frView" hidden>
+            <div class="row gap wrap frctl">
+              <label class="f"><span>Joint</span><select id="frJoint" class="field"></select></label>
+              <label class="f"><span>Window before the end</span><select id="frWindow" class="field"><option value="5">5 s</option><option value="30" selected>30 s</option><option value="120">2 min</option></select></label>
+              <button class="pill small" id="frReplay" title="Play the last 30 seconds on the 3D model. Nothing moves.">Replay on 3D</button>
+              <a class="pill ghost small" id="frDownload" download>Download full data</a>
+            </div>
+            <div class="note" id="frTitle"></div>
+            <div id="frCharts"></div>
+            <div class="frread mono" id="frRead"></div>
+            <div class="table-wrap"><table><thead><tr><th>Joint</th><th>Most behind setpoint</th><th>Peak torque</th><th>Peak temp</th><th>Motor errors</th></tr></thead><tbody id="frSummary"></tbody></table></div>
+            <ul class="frevents mono" id="frEvents"></ul>
+          </div>
+        </section>
+      </section>
+
+      <section class="docs-wrap" id="docsWrap"><div id="docsRoot"></div></section>
+
+    </main>
+    </div>
+    </div>
+    <div class="toast" id="ctlNote" role="status"></div>
+    <div class="warnbar" id="warnBar" role="status"></div>
+  </body>
+</html>

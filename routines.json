@@ -1,0 +1,360 @@
+{
+ "_comment": "Shared by the web UI, the bridge and the MCP tools. u = along the arm's reach direction, v = sideways, both in [-1, 1] across the moving zone (config workspace.zone, rotated by workspace.yaw_deg). margin shrinks the zone on each side. Heights are metres above the table to the centre of the fingertip pads.",
+ "margin": {
+  "x": 0.0,
+  "y": 0.0
+ },
+ "heights": {
+  "floor": 0.04,
+  "pre": 0.1,
+  "carry": 0.2
+ },
+ "approach": {
+  "pre_grasp": 0.06,
+  "lift": 0.06,
+  "slow_scale": 0.35
+ },
+ "tilt_fallback_deg": 15,
+ "scan": {
+  "step": 0.01,
+  "min_headroom_deg": 2,
+  "max_travel": 0.5,
+  "z_floor": 0.02
+ },
+ "routines": {
+  "limits_scan": {
+   "label": "Limits scan (axes, joints, gripper)",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "scan"
+    },
+    {
+     "op": "joint_sweep"
+    },
+    {
+     "op": "stroke"
+    },
+    {
+     "op": "home"
+    }
+   ]
+  },
+  "side_to_side": {
+   "label": "Side to side",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "grip",
+     "v": 0
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": 1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": -1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "home"
+    }
+   ]
+  },
+  "front_to_back": {
+   "label": "Front to back",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "grip",
+     "v": 0
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 0,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 0,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 0,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 0,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 0,
+     "z": "carry"
+    },
+    {
+     "op": "home"
+    }
+   ]
+  },
+  "up_and_down": {
+   "label": "Up and down",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "grip",
+     "v": 0
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": 0,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 0,
+     "v": 0,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": -1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "home"
+    }
+   ]
+  },
+  "corner_to_corner": {
+   "label": "Corner to corner (all 8 corners + diagonals)",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "grip",
+     "v": 0
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": 1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": -1,
+     "z": "floor"
+    },
+    {
+     "op": "move",
+     "u": 1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": 1,
+     "z": "carry"
+    },
+    {
+     "op": "move",
+     "u": -1,
+     "v": -1,
+     "z": "carry"
+    },
+    {
+     "op": "home"
+    }
+   ]
+  },
+  "pick_place": {
+   "label": "Pick & place around the zone",
+   "ops": [
+    {
+     "op": "home"
+    },
+    {
+     "op": "pick",
+     "u": -1,
+     "v": -1
+    },
+    {
+     "op": "place",
+     "u": 1,
+     "v": 1
+    },
+    {
+     "op": "pick",
+     "u": 1,
+     "v": 1
+    },
+    {
+     "op": "place",
+     "u": -1,
+     "v": 1
+    },
+    {
+     "op": "pick",
+     "u": -1,
+     "v": 1
+    },
+    {
+     "op": "place",
+     "u": 1,
+     "v": -1
+    },
+    {
+     "op": "pick",
+     "u": 1,
+     "v": -1
+    },
+    {
+     "op": "place",
+     "u": -1,
+     "v": -1
+    },
+    {
+     "op": "home"
+    }
+   ]
+  }
+ },
+ "gripper": {
+  "stroke_at_waypoints": true,
+  "stroke_s": 0.5,
+  "_comment": "At every waypoint, scan extreme and joint-sweep end the gripper closes and opens once, so the whole gripper path is exercised during every cycle."
+ }
+}

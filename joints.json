@@ -1,0 +1,1064 @@
+{
+  "_comment": "Single source of truth for the web twin AND the Python bridge. Frame: CAD zero pose, metres, Z-up, rail along +X, arm hangs down -Z. Axes/origins were read from Full_Arm.step motor bounding boxes. EVERYTHING marked verified:false must be confirmed by a human (axis gizmo in the UI) before real motion. CAN ids, limits, signs, gains are PLACEHOLDERS.",
+  "robot": "altered-arm-8dof",
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "rail": {
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "range_m": [
+      0,
+      0
+    ],
+    "motorized": false,
+    "locked": true,
+    "position_m": 0.0,
+    "mesh_offset_x": -0.26,
+    "_comment": "The saddle is fixed 260 mm from the rig's post, which is at the middle of the 850 mm rail; mesh_offset_x moves the drawn rail to match. No rail travel."
+  },
+  "bimanual": {
+    "_comment": "Second (left) arm: a mirror image of this arm, mounted spacing_m along the rail on the other side of the rig post (post is 260 mm from the right arm, so 2 x 260 = 520 mm). In the left arm's own frame its x axis is mirrored (x_left = -spacing_m - x_right); the bridge serves it under /left and the page under ?arm=left. Its CAN ids default to the right arm's plus left_id_offset.",
+    "spacing_m": 0.52,
+    "left_id_offset": 8
+  },
+  "mit_ranges": {
+    "DM4310": {
+      "p_max": 12.5,
+      "v_max": 30,
+      "t_max": 10
+    },
+    "DM4340": {
+      "p_max": 12.5,
+      "v_max": 8,
+      "t_max": 28
+    },
+    "DM8009": {
+      "p_max": 12.5,
+      "v_max": 45,
+      "t_max": 54
+    }
+  },
+  "joints": [
+    {
+      "name": "J1",
+      "model": "DM-J8009P-2EC",
+      "mit": "DM8009",
+      "role": "shoulder yaw (rail saddle)",
+      "can_id": 1,
+      "master_id": 17,
+      "origin": [
+        0,
+        0,
+        -0.116
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limit_deg": [
+        -170,
+        170
+      ],
+      "max_vel": 1.0,
+      "max_torque": 20,
+      "kp": 30,
+      "kd": 3,
+      "home": 1.5708,
+      "sign": -1,
+      "verified": false
+    },
+    {
+      "name": "J2",
+      "model": "DM-J8009P-2EC",
+      "mit": "DM8009",
+      "role": "shoulder pitch",
+      "can_id": 2,
+      "master_id": 18,
+      "origin": [
+        0,
+        0,
+        -0.182
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit_deg": [
+        -110,
+        110
+      ],
+      "max_vel": 1.0,
+      "max_torque": 20,
+      "kp": 70,
+      "kd": 4,
+      "home": 0,
+      "sign": 1,
+      "verified": false
+    },
+    {
+      "name": "J3",
+      "model": "DM-J4340P-2EC",
+      "mit": "DM4340",
+      "role": "upper-arm roll",
+      "can_id": 3,
+      "master_id": 19,
+      "origin": [
+        0,
+        0,
+        -0.295
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limit_deg": [
+        -170,
+        170
+      ],
+      "max_vel": 1.5,
+      "max_torque": 12,
+      "kp": 25,
+      "kd": 2,
+      "home": 0,
+      "sign": -1,
+      "verified": false
+    },
+    {
+      "name": "J4",
+      "model": "DM-J4340-2EC",
+      "mit": "DM4340",
+      "role": "elbow pitch",
+      "can_id": 4,
+      "master_id": 20,
+      "origin": [
+        0,
+        0,
+        -0.494
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit_deg": [
+        -140,
+        140
+      ],
+      "max_vel": 1.5,
+      "max_torque": 12,
+      "kp": 55,
+      "kd": 3,
+      "home": -1.5708,
+      "sign": 1,
+      "verified": false
+    },
+    {
+      "name": "J5",
+      "model": "DM-J4310-2EC",
+      "mit": "DM4310",
+      "role": "forearm roll",
+      "can_id": 5,
+      "master_id": 21,
+      "origin": [
+        0,
+        0,
+        -0.596
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limit_deg": [
+        -170,
+        170
+      ],
+      "max_vel": 2.0,
+      "max_torque": 5,
+      "kp": 12,
+      "kd": 0.8,
+      "home": 0,
+      "sign": -1,
+      "verified": false
+    },
+    {
+      "name": "J6",
+      "model": "DM-J4310-2EC",
+      "mit": "DM4310",
+      "role": "wrist pitch",
+      "can_id": 6,
+      "master_id": 22,
+      "origin": [
+        0,
+        0,
+        -0.893
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit_deg": [
+        -120,
+        120
+      ],
+      "max_vel": 2.0,
+      "max_torque": 5,
+      "kp": 12,
+      "kd": 0.8,
+      "home": 1.5708,
+      "sign": 1,
+      "verified": false
+    },
+    {
+      "name": "J7",
+      "model": "DM-J4310-2EC",
+      "mit": "DM4310",
+      "role": "wrist orthogonal",
+      "can_id": 7,
+      "master_id": 23,
+      "origin": [
+        0,
+        -0.0055,
+        -0.893
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "limit_deg": [
+        -100,
+        100
+      ],
+      "max_vel": 2.0,
+      "max_torque": 5,
+      "kp": 12,
+      "kd": 0.8,
+      "home": 0,
+      "sign": 1,
+      "verified": false
+    },
+    {
+      "name": "J8",
+      "model": "DM-J4310-2EC",
+      "mit": "DM4310",
+      "role": "gripper actuator",
+      "can_id": 8,
+      "master_id": 24,
+      "origin": [
+        -0.0005,
+        -0.0055,
+        -0.968
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "limit_deg": [
+        0,
+        90
+      ],
+      "max_vel": 2.0,
+      "max_torque": 3,
+      "kp": 5,
+      "kd": 0.4,
+      "home": 0,
+      "sign": 1,
+      "verified": false,
+      "gripper": true
+    }
+  ],
+  "workspace": {
+    "table_z": -0.9,
+    "table_enabled": false,
+    "yaw_deg": 90,
+    "zone": {
+      "center": [
+        0.0,
+        0.3
+      ],
+      "half": [
+        0.15,
+        0.15
+      ]
+    },
+    "_obstacles": "The test rig (Arm_Test_Rig.step): post 260 mm to the arm's -x, stand's long side at -y, 10 mm margin included.",
+    "obstacles": [
+      {
+        "name": "rig rail",
+        "min": [
+          -0.695,
+          -0.03,
+          -0.05
+        ],
+        "max": [
+          0.175,
+          0.03,
+          0.05
+        ]
+      },
+      {
+        "name": "rig post",
+        "min": [
+          -0.31,
+          -0.05,
+          -0.9644
+        ],
+        "max": [
+          -0.21,
+          0.05,
+          -0.03
+        ]
+      },
+      {
+        "name": "rig upper brackets",
+        "min": [
+          -0.39,
+          -0.048,
+          -0.13
+        ],
+        "max": [
+          -0.13,
+          0.048,
+          -0.03
+        ]
+      },
+      {
+        "name": "rig lower brackets",
+        "min": [
+          -0.39,
+          -0.048,
+          -0.9644
+        ],
+        "max": [
+          -0.13,
+          0.048,
+          -0.8644
+        ]
+      },
+      {
+        "name": "rig crossfoot",
+        "min": [
+          -0.4224,
+          -0.09,
+          -1.0164
+        ],
+        "max": [
+          -0.0976,
+          0.09,
+          -0.9444
+        ]
+      },
+      {
+        "name": "rig feet",
+        "min": [
+          -0.395,
+          -0.1704,
+          -1.0584
+        ],
+        "max": [
+          -0.125,
+          0.1544,
+          -0.9844
+        ]
+      },
+      {
+        "name": "stand top plate",
+        "min": [
+          -0.41,
+          -0.24,
+          -1.0524
+        ],
+        "max": [
+          -0.11,
+          0.16,
+          -1.0244
+        ]
+      },
+      {
+        "name": "stand column",
+        "min": [
+          -0.37,
+          -0.11,
+          -1.4824
+        ],
+        "max": [
+          -0.15,
+          0.11,
+          -1.0324
+        ]
+      },
+      {
+        "name": "stand base plate",
+        "min": [
+          -0.46,
+          -0.375,
+          -1.4904
+        ],
+        "max": [
+          -0.06,
+          0.16,
+          -1.4624
+        ]
+      }
+    ],
+    "walls": {
+      "_comment": "Virtual boundary walls around the arm hanging straight down. d = distance (m) from the base axis. Facing the moving zone (+y): front is toward the zone, back behind the arm, left is -x, right is +x.",
+      "front": {
+        "on": false,
+        "d": 0.6
+      },
+      "back": {
+        "on": true,
+        "d": 0.12
+      },
+      "left": {
+        "on": true,
+        "d": 0.15
+      },
+      "right": {
+        "on": false,
+        "d": 0.6
+      }
+    }
+  },
+  "tool": {
+    "name": "gripper_tip",
+    "link": 7,
+    "offset": [
+      -0.0005,
+      -0.0055,
+      -1.165
+    ],
+    "_comment": "grasp point between the fingers of the printed worm gripper, in zero-pose world coords of link 7; confirm"
+  },
+  "gripper": {
+    "type": "parallel_linear",
+    "style": "i2rt YAM linear gripper (approximation)",
+    "stroke_m": 0.095,
+    "close_frac": 0.7,
+    "mount_z": -0.991,
+    "mount_yaw_deg": -90,
+    "body_h": 0.03,
+    "finger_len": 0.031,
+    "axis": [
+      1,
+      0,
+      0
+    ]
+  },
+  "poses": {
+    "home": [
+      1.5708,
+      0,
+      0,
+      -1.5708,
+      0,
+      1.5708,
+      0,
+      0
+    ],
+    "ready": [
+      1.5708,
+      0,
+      0,
+      -1.5708,
+      0,
+      1.5708,
+      0,
+      0
+    ],
+    "zone_hover": [
+      1.5526,
+      -0.0201,
+      0.0545,
+      -1.9815,
+      0.0832,
+      2.0027,
+      0.0773,
+      0.0
+    ],
+    "zone_low": [
+      1.572,
+      0.0724,
+      0.003,
+      -1.5671,
+      -0.0547,
+      1.4947,
+      -0.0547,
+      0.0
+    ],
+    "zone_corner_fl": [
+      1.7191,
+      -0.1224,
+      -0.0909,
+      -1.383,
+      -0.7079,
+      1.4827,
+      -0.7167,
+      0.0
+    ],
+    "zone_corner_fr": [
+      1.4427,
+      -0.1223,
+      0.0767,
+      -1.3764,
+      0.6093,
+      1.4813,
+      0.6163,
+      0.0
+    ],
+    "zone_corner_bl": [
+      1.4132,
+      0.2693,
+      0.2171,
+      -1.7544,
+      -0.5572,
+      1.4733,
+      -0.6122,
+      0.0
+    ],
+    "zone_corner_br": [
+      1.6887,
+      0.2678,
+      -0.1724,
+      -1.7481,
+      0.4951,
+      1.4694,
+      0.5357,
+      0.0
+    ],
+    "reach_left": [
+      1.8561,
+      -0.1494,
+      0.376,
+      -1.3032,
+      -1.4582,
+      0.9097,
+      -1.3593,
+      0.0
+    ],
+    "reach_right": [
+      1.276,
+      -0.149,
+      -0.3612,
+      -1.2785,
+      1.4232,
+      0.9113,
+      1.3188,
+      0.0
+    ],
+    "reach_near": [
+      1.5661,
+      0.9953,
+      0.0155,
+      -2.2978,
+      -0.014,
+      1.3034,
+      -0.0264,
+      0.0
+    ],
+    "reach_far": [
+      1.578,
+      -0.9728,
+      0.0012,
+      -0.2196,
+      -0.0211,
+      1.1898,
+      -0.0186,
+      0.0
+    ],
+    "reach_high": [
+      1.5708,
+      -0.96,
+      0.0,
+      -1.5708,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tuck": [
+      1.5708,
+      -0.3491,
+      0.0,
+      -1.9199,
+      0.0,
+      1.2217,
+      0.0,
+      0.0
+    ],
+    "stretch_forward": [
+      1.5708,
+      -1.0297,
+      0.0,
+      -0.3491,
+      0.0,
+      -0.1745,
+      0.0,
+      0.0
+    ],
+    "elbow_90": [
+      1.5708,
+      -0.5236,
+      0.0,
+      -1.5708,
+      0.0,
+      0.5236,
+      0.0,
+      0.0
+    ],
+    "yaw_left": [
+      2.618,
+      -0.5236,
+      0.0,
+      -1.0472,
+      0.0,
+      0.6981,
+      0.0,
+      0.0
+    ],
+    "yaw_right": [
+      0.5236,
+      -0.5236,
+      0.0,
+      -1.0472,
+      0.0,
+      0.6981,
+      0.0,
+      0.0
+    ],
+    "forearm_roll_pos": [
+      1.5708,
+      -0.5236,
+      0.0,
+      -1.0472,
+      1.5708,
+      0.6981,
+      0.0,
+      0.0
+    ],
+    "forearm_roll_neg": [
+      1.5708,
+      -0.5236,
+      0.0,
+      -1.0472,
+      -1.5708,
+      0.6981,
+      0.0,
+      0.0
+    ],
+    "wrist_sweep_pos": [
+      1.5708,
+      -0.5236,
+      0.0,
+      -1.0472,
+      0.0,
+      0.6981,
+      1.0472,
+      0.0
+    ],
+    "wrist_sweep_neg": [
+      1.5708,
+      -0.5236,
+      0.0,
+      -1.0472,
+      0.0,
+      0.6981,
+      -1.0472,
+      0.0
+    ],
+    "upper_roll_pos": [
+      1.5708,
+      -0.5236,
+      1.0472,
+      -1.0472,
+      0.0,
+      0.6981,
+      0.0,
+      0.0
+    ],
+    "upper_roll_neg": [
+      1.5708,
+      -0.5236,
+      -1.0472,
+      -1.0472,
+      0.0,
+      0.6981,
+      0.0,
+      0.0
+    ]
+  },
+  "_together_poses": "poses where J2 and J4 work together for height: the mirrored bend is used instead if the limits and walls let it go higher",
+  "together_poses": [
+    "reach_high"
+  ],
+  "pose_notes": {
+    "home": "Default human-arm pose, rotated 90 deg so the wide side of the top bar faces the moving zone: upper arm down, elbow 90 deg, forearm level, gripper pointing down at the table",
+    "ready": "Same as home; start/end of every cycle",
+    "zone_hover": "Tool down at x=-0.0 y=0.3 z=-0.58",
+    "zone_low": "Tool down at x=-0.0 y=0.3 z=-0.74",
+    "zone_corner_fl": "Tool down at x=-0.07 y=0.36 z=-0.72",
+    "zone_corner_fr": "Tool down at x=0.07 y=0.36 z=-0.72",
+    "zone_corner_bl": "Tool down at x=-0.07 y=0.24 z=-0.72",
+    "zone_corner_br": "Tool down at x=0.07 y=0.24 z=-0.72",
+    "reach_left": "Tool down at x=-0.28 y=0.3 z=-0.7",
+    "reach_right": "Tool down at x=0.28 y=0.3 z=-0.7",
+    "reach_near": "Tool down at x=-0.0 y=0.05 z=-0.66",
+    "reach_far": "Tool down at x=-0.0 y=0.56 z=-0.7",
+    "reach_high": "J2 and J4 bend together to lift the gripper as high as it goes",
+    "tuck": "Folded, compact",
+    "stretch_forward": "Arm extended forward",
+    "elbow_90": "Elbow at 90 deg",
+    "yaw_left": "Shoulder yaw +60",
+    "yaw_right": "Shoulder yaw -60",
+    "forearm_roll_pos": "Forearm roll +90",
+    "forearm_roll_neg": "Forearm roll -90",
+    "wrist_sweep_pos": "Wrist J7 +60",
+    "wrist_sweep_neg": "Wrist J7 -60",
+    "upper_roll_pos": "Upper-arm roll +60",
+    "upper_roll_neg": "Upper-arm roll -60"
+  },
+  "collision": {
+    "_comment": "Axis-aligned boxes in the CAD zero-pose frame, attached to the link that carries them (link k moves with joint k). Used to stop the arm passing through the table and any workspace.obstacles. Conservative envelopes read from the STEP bounding boxes plus the gripper geometry; inflate_m is added on every side.",
+    "inflate_m": 0.006,
+    "boxes": [
+      {
+        "name": "shoulder",
+        "link": 2,
+        "min": [
+          -0.052,
+          -0.071,
+          -0.319
+        ],
+        "max": [
+          0.052,
+          0.035,
+          -0.13
+        ]
+      },
+      {
+        "name": "upper arm",
+        "link": 3,
+        "min": [
+          -0.043,
+          -0.028,
+          -0.525
+        ],
+        "max": [
+          0.043,
+          0.041,
+          -0.317
+        ]
+      },
+      {
+        "name": "elbow",
+        "link": 4,
+        "min": [
+          -0.037,
+          -0.044,
+          -0.619
+        ],
+        "max": [
+          0.037,
+          0.05,
+          -0.459
+        ]
+      },
+      {
+        "name": "gripper body",
+        "link": 7,
+        "min": [
+          -0.0515,
+          -0.0565,
+          -1.063
+        ],
+        "max": [
+          0.0505,
+          0.0455,
+          -0.991
+        ]
+      },
+      {
+        "name": "gripper fingers",
+        "link": 7,
+        "min": [
+          -0.048,
+          -0.053,
+          -1.182
+        ],
+        "max": [
+          0.047,
+          0.042,
+          -1.055
+        ]
+      },
+      {
+        "name": "J8 bracket",
+        "link": 7,
+        "min": [
+          -0.0345,
+          -0.0343,
+          -0.9425
+        ],
+        "max": [
+          0.0285,
+          0.0227,
+          -0.875
+        ]
+      },
+      {
+        "name": "J8 motor",
+        "link": 7,
+        "min": [
+          -0.0315,
+          -0.0365,
+          -0.991
+        ],
+        "max": [
+          0.0305,
+          0.0255,
+          -0.945
+        ]
+      },
+      {
+        "name": "wrist bracket",
+        "link": 6,
+        "min": [
+          -0.028,
+          -0.044,
+          -0.922
+        ],
+        "max": [
+          0.038,
+          0.032,
+          -0.864
+        ]
+      },
+      {
+        "name": "J6 motor",
+        "link": 5,
+        "min": [
+          -0.03,
+          -0.025,
+          -0.85
+        ],
+        "max": [
+          0.03,
+          0.025,
+          -0.788
+        ]
+      },
+      {
+        "name": "forearm",
+        "link": 5,
+        "min": [
+          -0.034,
+          -0.052,
+          -0.906
+        ],
+        "max": [
+          0.045,
+          0.04,
+          -0.625
+        ]
+      }
+    ]
+  },
+  "safety": {
+    "heartbeat_timeout_s": 0.5,
+    "agent_speed_scale": 0.5,
+    "max_current_a": 10,
+    "max_temp_c": 70,
+    "tcp_max_mps": 0.5
+  },
+  "dynamics": {
+    "_comment": "Gravity torque model. Printed parts: CAD volume x 1270 kg/m3 (all PETG, 100% infill). Motors: datasheet weights at their position in the 3D model. Gripper: Anvil OpenArm, 0.658 kg from Anvil's docs, assumed not to include the J8 motor (their sources disagree; weigh it to settle). No cables or screws. rated_nm / peak_nm are the ORIGINAL (V1.0/1.1) Damiao datasheet figures: check the motor labels. A pose is refused when a joint would hold more than margin x min(rated, max_torque).",
+    "enforce": true,
+    "balance": true,
+    "margin": 0.9,
+    "payload_kg": 0.0,
+    "rated_nm": [
+      20,
+      20,
+      9,
+      9,
+      3,
+      3,
+      3,
+      3
+    ],
+    "peak_nm": [
+      40,
+      40,
+      27,
+      27,
+      7,
+      7,
+      7,
+      7
+    ],
+    "masses": [
+      {
+        "name": "link 1 printed parts (PETG, 100% infill)",
+        "link": 1,
+        "kg": 0.304,
+        "com": [
+          0.0,
+          0.0264,
+          -0.1563
+        ]
+      },
+      {
+        "name": "link 2 printed parts (PETG, 100% infill)",
+        "link": 2,
+        "kg": 0.393,
+        "com": [
+          0.0,
+          -0.0261,
+          -0.2297
+        ]
+      },
+      {
+        "name": "link 3 printed parts (PETG, 100% infill)",
+        "link": 3,
+        "kg": 0.402,
+        "com": [
+          0.0,
+          0.009,
+          -0.3972
+        ]
+      },
+      {
+        "name": "link 4 printed parts (PETG, 100% infill)",
+        "link": 4,
+        "kg": 0.281,
+        "com": [
+          0.0,
+          0.0032,
+          -0.5316
+        ]
+      },
+      {
+        "name": "link 5 printed parts (PETG, 100% infill)",
+        "link": 5,
+        "kg": 0.431,
+        "com": [
+          0.0004,
+          -0.0012,
+          -0.713
+        ]
+      },
+      {
+        "name": "link 6 printed parts (PETG, 100% infill)",
+        "link": 6,
+        "kg": 0.023,
+        "com": [
+          -0.0096,
+          -0.0086,
+          -0.8923
+        ]
+      },
+      {
+        "name": "J2 motor (datasheet)",
+        "link": 1,
+        "kg": 0.896,
+        "com": [
+          -0.0,
+          0.0051,
+          -0.1817
+        ]
+      },
+      {
+        "name": "J3 motor (datasheet)",
+        "link": 2,
+        "kg": 0.381,
+        "com": [
+          0.0002,
+          0.0,
+          -0.2852
+        ]
+      },
+      {
+        "name": "J4 motor (datasheet)",
+        "link": 3,
+        "kg": 0.362,
+        "com": [
+          0.0,
+          0.0073,
+          -0.4937
+        ]
+      },
+      {
+        "name": "J5 motor (datasheet)",
+        "link": 4,
+        "kg": 0.306,
+        "com": [
+          -0.0,
+          -0.0005,
+          -0.5933
+        ]
+      },
+      {
+        "name": "J6 motor (datasheet)",
+        "link": 5,
+        "kg": 0.306,
+        "com": [
+          0.0005,
+          0.0027,
+          -0.818
+        ]
+      },
+      {
+        "name": "J7 motor (datasheet)",
+        "link": 6,
+        "kg": 0.306,
+        "com": [
+          0.0052,
+          -0.0053,
+          -0.893
+        ]
+      },
+      {
+        "name": "J8 bracket (34 cm3, PETG assumed; weigh it)",
+        "link": 7,
+        "kg": 0.043,
+        "com": [
+          -0.0119,
+          -0.0058,
+          -0.9225
+        ]
+      },
+      {
+        "name": "J8 motor (datasheet)",
+        "link": 7,
+        "kg": 0.306,
+        "com": [
+          0.0,
+          -0.0063,
+          -0.9648
+        ]
+      },
+      {
+        "name": "printed worm gripper (236 cm3 of closed solids in PETG = 0.30 kg, plus the thin finger shells; weigh it)",
+        "link": 7,
+        "kg": 0.34,
+        "com": [
+          -0.0009,
+          -0.0055,
+          -1.048
+        ]
+      }
+    ]
+  }
+}
